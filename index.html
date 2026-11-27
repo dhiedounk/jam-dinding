@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jam Dinding Flip</title>
+<style>
+  :root {
+    --h: 54vh; --fs: 46vh; --w: 1.28em; --r: 3.2vh;
+    --card-top: #262626; --card-bot: #212121; --digit: #ededed;
+    --dim: #8f8f8f; --line: #2a2a2a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:#121212; color:#ededed; overflow:hidden;
+    font-family: system-ui, "Roboto", sans-serif; -webkit-user-select:none; user-select:none; cursor:none; }
+  #app { height:100vh; width:100vw; display:grid; grid-template-rows:1fr auto; padding:5vh 4vw 4vh;
+    transition: filter 1.2s ease; }
+  #app.night { filter: brightness(.38) sepia(.5); }
+
+  .clock { display:flex; align-items:center; justify-content:center; gap:2.2vw; }
+  .colon { display:flex; flex-direction:column; gap:7vh; }
+  .colon i { width:2.6vh; height:2.6vh; border-radius:50%; background:#5a5a5a; display:block; transition:opacity .3s; }
+  .colon.off i { opacity:.25; }
+
+  .card { position:relative; height:var(--h); font-size:var(--fs); width:var(--w);
+    perspective: calc(var(--h) * 4); font-weight:500; font-variant-numeric: tabular-nums; }
+  .half { position:absolute; left:0; right:0; height:50%; overflow:hidden; backface-visibility:hidden; }
+  .half span { position:absolute; left:0; right:0; height:var(--h); line-height:var(--h);
+    text-align:center; color:var(--digit); letter-spacing:-.02em; }
+  .t { top:0; background:var(--card-top); border-radius:var(--r) var(--r) 0 0; }
+  .t span { top:0; }
+  .b { bottom:0; background:var(--card-bot); border-radius:0 0 var(--r) var(--r); }
+  .b span { bottom:0; }
+  .ft { transform-origin:50% 100%; z-index:2; }
+  .fb { transform-origin:50% 0%; z-index:2; transform:rotateX(90deg); }
+  .ft.go { animation: flipTop .28s ease-in forwards; }
+  .fb.go { animation: flipBot .28s ease-out .28s forwards; }
+  @keyframes flipTop { to { transform:rotateX(-90deg); } }
+  @keyframes flipBot { from { transform:rotateX(90deg); } to { transform:rotateX(0); } }
+  .card::after { content:""; position:absolute; left:0; right:0; top:calc(50% - .4vh); height:.8vh;
+    background:#121212; z-index:3; }
+  .sec { align-self:flex-end; margin-bottom:1.5vh; font-size:7vh; color:#5f5f5f; font-variant-numeric:tabular-nums; width:2.4ch; }
+
+  .info { border-top:1px solid var(--line); padding-top:2.6vh; display:grid;
+    grid-template-columns: auto auto 1fr; align-items:center; gap:4vw; }
+  #date { font-size:5.2vh; }
+  #date small { display:block; font-size:3.6vh; color:var(--dim); margin-top:.4vh; }
+  .now { display:flex; align-items:center; gap:1.4vw; }
+  #nowIc { font-size:9vh; }
+  #nowT { font-size:8vh; font-weight:500; line-height:1; }
+  #nowC { font-size:3.6vh; color:var(--dim); margin-top:.6vh; }
+  .right { display:flex; flex-direction:column; align-items:flex-end; gap:1vh; }
+  #hours { display:flex; gap:2.6vw; }
+  .h { text-align:center; font-size:3.4vh; }
+  .h .t2 { color:var(--dim); }
+  .h .i { font-size:5vh; line-height:1.2; }
+  .h .p { color:#7fb3e6; font-size:3vh; }
+  #upd { font-size:2.8vh; color:#555; }
+
+  @media (orientation: portrait) {
+    :root { --h: 30vw; --fs: 25vw; --r: 2vw; }
+    #app { padding:6vh 5vw; }
+    .clock { gap:2vw; }
+    .colon { gap:4vw; } .colon i { width:2vw; height:2vw; }
+    .sec { font-size:5vw; margin-bottom:0; align-self:center; }
+    .info { grid-template-columns:1fr; gap:3vh; }
+    #date { font-size:5.5vw; } #date small { font-size:4vw; }
+    #nowIc { font-size:10vw; } #nowT { font-size:9vw; } #nowC { font-size:4vw; }
+    .right { align-items:flex-start; }
+    #hours { gap:5vw; } .h { font-size:3.8vw; } .h .i { font-size:6vw; } .h .p { font-size:3.4vw; }
+    #upd { font-size:3vw; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="clock">
+    <div class="card" id="hh"></div>
+    <div class="colon" id="colon"><i></i><i></i></div>
+    <div class="card" id="mm"></div>
+  </div>
+  <div class="info">
+    <div id="date">&nbsp;</div>
+    <div class="now">
+      <div id="nowIc">⏳</div>
+      <div><div id="nowT">--°</div><div id="nowC">Memuat cuaca…</div></div>
+    </div>
+    <div class="right">
+      <div id="hours"></div>
+      <div id="upd"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CFG = { lat:-6.1783, lon:106.6319, place:"Tangerang", weatherEveryMin:30, nightStart:21, nightEnd:5, hoursAhead:4 };
+
+const WMO = {
+  0:["Cerah","☀️","🌙"], 1:["Cerah berawan","🌤️","🌙"], 2:["Berawan sebagian","⛅","☁️"], 3:["Berawan","☁️","☁️"],
+  45:["Berkabut","🌫️","🌫️"], 48:["Berkabut","🌫️","🌫️"],
+  51:["Gerimis ringan","🌦️","🌧️"], 53:["Gerimis","🌦️","🌧️"], 55:["Gerimis lebat","🌧️","🌧️"], 56:["Gerimis","🌧️","🌧️"], 57:["Gerimis","🌧️","🌧️"],
+  61:["Hujan ringan","🌦️","🌧️"], 63:["Hujan sedang","🌧️","🌧️"], 65:["Hujan lebat","🌧️","🌧️"], 66:["Hujan","🌧️","🌧️"], 67:["Hujan lebat","🌧️","🌧️"],
+  80:["Hujan lokal ringan","🌦️","🌧️"], 81:["Hujan lokal","🌧️","🌧️"], 82:["Hujan lokal lebat","⛈️","⛈️"],
+  95:["Badai petir","⛈️","⛈️"], 96:["Badai petir","⛈️","⛈️"], 99:["Badai petir","⛈️","⛈️"]
+};
+const wmo = (c, night) => { const w = WMO[c] || ["—","🌡️","🌡️"]; return { label:w[0], icon: night ? w[2] : w[1] }; };
+const isNightHour = h => h >= 18 || h < 6;
+const pad = n => String(n).padStart(2,"0");
+const $ = id => document.getElementById(id);
+
+function jakartaNow() {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Jakarta", hour12:false, year:"numeric", month:"2-digit",
+    day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit" }).formatToParts(new Date())
+    .reduce((a,x)=>(a[x.type]=x.value,a),{});
+  return { y:+p.year, mo:+p.month, d:+p.day, h:+p.hour % 24, mi:+p.minute, s:+p.second };
+}
+
+function buildCard(el) {
+  el.innerHTML = '<div class="half t"><span></span></div><div class="half b"><span></span></div>'
+    + '<div class="half t ft"><span></span></div><div class="half b fb"><span></span></div>';
+  el._s = el.querySelectorAll("span");
+  el._ft = el.querySelector(".ft"); el._fb = el.querySelector(".fb");
+}
+function setAll(el, v) { el._s.forEach(s => s.textContent = v); el.dataset.v = v; }
+function flipTo(el, v) {
+  const old = el.dataset.v;
+  if (old === v) return;
+  if (old === undefined) { setAll(el, v); return; }
+  const [top, bot, ftop, fbot] = el._s;
+  top.textContent = v; bot.textContent = old; ftop.textContent = old; fbot.textContent = v;
+  el._ft.classList.remove("go"); el._fb.classList.remove("go");
+  void el.offsetWidth;
+  el._ft.classList.add("go"); el._fb.classList.add("go");
+  el.dataset.v = v;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    setAll(el, v);
+    el._ft.classList.remove("go"); el._fb.classList.remove("go");
+  }, 650);
+}
+
+const HH = $("hh"), MM = $("mm");
+buildCard(HH); buildCard(MM);
+
+function tick() {
+  const t = jakartaNow();
+  flipTo(HH, pad(t.h)); flipTo(MM, pad(t.mi));
+  $("colon").classList.toggle("off", t.s % 2 === 1);
+  const now = new Date();
+  const day = now.toLocaleDateString("id-ID", { timeZone:"Asia/Jakarta", weekday:"long" });
+  const full = now.toLocaleDateString("id-ID", { timeZone:"Asia/Jakarta", day:"numeric", month:"long", year:"numeric" });
+  $("date").innerHTML = `${day}<small>${full}</small>`;
+  $("app").classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
+}
+
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }
+
+function renderWeather(data, at, stale) {
+  const c = data.current, dl = data.daily, hr = data.hourly, t = jakartaNow();
+  const w = wmo(c.weather_code, isNightHour(t.h));
+  $("nowIc").textContent = w.icon;
+  $("nowT").textContent = `${Math.round(c.temperature_2m)}°`;
+  $("nowC").textContent = `${w.label} · ${CFG.place} · ${Math.round(dl.temperature_2m_min[0])}–${Math.round(dl.temperature_2m_max[0])}°`;
+  const key = `${t.y}-${pad(t.mo)}-${pad(t.d)}T${pad(t.h)}:00`;
+  let i = hr.time.indexOf(key); if (i < 0) i = 0;
+  let html = "";
+  for (let k = 1; k <= CFG.hoursAhead && i + k < hr.time.length; k++) {
+    const j = i + k, hh = +hr.time[j].slice(11,13), hw = wmo(hr.weather_code[j], isNightHour(hh));
+    html += `<div class="h"><div class="t2">${pad(hh)}.00</div><div class="i">${hw.icon}</div>`
+      + `<div>${Math.round(hr.temperature_2m[j])}°</div><div class="p">${hr.precipitation_probability[j] ?? 0}%</div></div>`;
+  }
+  $("hours").innerHTML = html;
+  const f = new Date(at).toLocaleTimeString("id-ID", { timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit" });
+  $("upd").textContent = stale ? `Offline · data terakhir ${f}` : `Cuaca diperbarui ${f}`;
+}
+
+async function fetchWeather() {
+  const url = "https://api.open-meteo.com/v1/forecast"
+    + `?latitude=${CFG.lat}&longitude=${CFG.lon}`
+    + "&current=temperature_2m,weather_code"
+    + "&hourly=temperature_2m,precipitation_probability,weather_code"
+    + "&daily=temperature_2m_max,temperature_2m_min"
+    + "&timezone=Asia%2FJakarta&forecast_days=2";
+  try {
+    const r = await fetch(url, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json(), at = Date.now();
+    store("wx", { data, at });
+    renderWeather(data, at, false);
+  } catch (e) {
+    const c = load("wx");
+    if (c) renderWeather(c.data, c.at, true);
+    else { $("nowC").textContent = "Cuaca belum tersedia"; $("upd").textContent = "Cek koneksi WiFi"; }
+  }
+}
+
+tick();
+setInterval(tick, 1000);
+fetchWeather();
+setInterval(fetchWeather, CFG.weatherEveryMin * 60 * 1000);
+setTimeout(() => location.reload(), 6 * 60 * 60 * 1000);
+</script>
+</body>
+</html>
