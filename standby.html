@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark only">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Jam Dinding · StandBy</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: dark only; --acc:#ff9f0a; --fg:#f5f5f7; --dim:#8e8e93; --card:#1c1c1e; --line:#2c2c2e;
     --red:#ff453a; --green:#30d158; --yel:#ffd60a; --past:#48484a; }
@@ -14,28 +14,28 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:#000; color:var(--fg); overflow:hidden; cursor:none;
     font-family:Inter, Roboto, system-ui, sans-serif; -webkit-user-select:none; user-select:none; }
-  #app { height:100vh; width:100vw; padding:5vh 4vw; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:3.5vw; }
+  #app { height:100vh; width:100vw; padding:4vh 3vw; display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,.95fr); gap:2.5vw; }
   .left { display:flex; flex-direction:column; justify-content:center; }
-  #clk { font-weight:200; font-size:min(42vh, 21vw); line-height:.9; letter-spacing:-.04em; color:var(--acc); font-variant-numeric:tabular-nums; }
-  #dt { font-size:5.4vh; font-weight:400; margin-top:3vh; padding-left:1vw; }
-  #hj { font-size:3.8vh; color:var(--dim); margin-top:.6vh; padding-left:1vw; }
+  #clk { font-weight:600; font-size:min(50vh, 22.5vw); line-height:.85; letter-spacing:-.05em; white-space:nowrap; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #dt { font-size:7vh; font-weight:600; margin-top:3vh; padding-left:1vw; }
+  #hj { font-size:4.6vh; font-weight:500; color:var(--dim); margin-top:.6vh; padding-left:1vw; }
   .right { display:flex; flex-direction:column; gap:2.4vh; justify-content:center; }
-  .card { background:var(--card); border-radius:3.2vh; padding:2.6vh 2.4vw; }
-  .k { font-size:3vh; color:var(--dim); }
-  #pn { font-size:7vh; font-weight:500; line-height:1.1; }
+  .card { background:var(--card); border-radius:3.2vh; padding:2.6vh 2vw; }
+  .k { font-size:3.6vh; font-weight:500; color:var(--dim); }
+  #pn { font-size:8.5vh; font-weight:700; line-height:1.1; }
   .pr { display:flex; align-items:baseline; justify-content:space-between; }
-  #pt { font-size:7vh; font-weight:300; color:var(--acc); font-variant-numeric:tabular-nums; }
-  #pc { font-size:3.2vh; color:var(--dim); margin-top:.4vh; }
+  #pt { font-size:8.5vh; font-weight:600; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #pc { font-size:3.8vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
   body.now #pn, body.now #pc { color:var(--acc); }
   #pl { display:flex; justify-content:space-between; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); }
-  #pl div { display:flex; flex-direction:column; align-items:center; font-size:2.6vh; color:var(--dim); }
-  #pl b { font-weight:400; font-size:3.2vh; color:var(--fg); margin-top:.3vh; }
+  #pl div { display:flex; flex-direction:column; align-items:center; font-size:3vh; font-weight:500; color:var(--dim); }
+  #pl b { font-weight:600; font-size:3.8vh; color:var(--fg); margin-top:.3vh; }
   #pl .past, #pl .past b { color:var(--past); }
   #pl .on, #pl .on b { color:var(--acc); }
   .wrow { display:flex; align-items:center; gap:2vw; }
-  #wt { font-size:9vh; font-weight:200; line-height:1; }
-  #wx { font-size:3.6vh; } #wr, #upd { font-size:2.8vh; color:var(--dim); margin-top:.4vh; }
-  #hp { display:none; align-items:center; gap:1.4vw; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); font-size:3vh; flex-wrap:wrap; }
+  #wt { font-size:11vh; font-weight:600; line-height:1; }
+  #wx { font-size:4.2vh; font-weight:600; } #wr, #upd { font-size:3.2vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
+  #hp { display:none; align-items:center; gap:1.4vw; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); font-size:3.6vh; font-weight:600; flex-wrap:wrap; }
   .bar { flex:1; height:1.6vh; border-radius:1vh; background:var(--line); overflow:hidden; min-width:6vw; }
   #bf { height:100%; width:0; border-radius:1vh; }
   #bw { width:100%; color:var(--red); font-size:3vh; animation:blink 1.2s infinite; }
