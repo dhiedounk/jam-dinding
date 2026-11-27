@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark only">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jam Dinding · StandBy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark only; --acc:#ff9f0a; --fg:#f5f5f7; --dim:#8e8e93; --card:#1c1c1e; --line:#2c2c2e;
+    --red:#ff453a; --green:#30d158; --yel:#ffd60a; --past:#48484a; }
+  html.night { --acc:#c4261d; --fg:#b3261e; --dim:#7a1a14; --card:#120404; --line:#200807;
+    --red:#e0352b; --green:#b3261e; --yel:#c4261d; --past:#4a110d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:#000; color:var(--fg); overflow:hidden; cursor:none;
+    font-family:Inter, Roboto, system-ui, sans-serif; -webkit-user-select:none; user-select:none; }
+  #app { height:100vh; width:100vw; padding:5vh 4vw; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:3.5vw; }
+  .left { display:flex; flex-direction:column; justify-content:center; }
+  #clk { font-weight:200; font-size:min(42vh, 21vw); line-height:.9; letter-spacing:-.04em; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #dt { font-size:5.4vh; font-weight:400; margin-top:3vh; padding-left:1vw; }
+  #hj { font-size:3.8vh; color:var(--dim); margin-top:.6vh; padding-left:1vw; }
+  .right { display:flex; flex-direction:column; gap:2.4vh; justify-content:center; }
+  .card { background:var(--card); border-radius:3.2vh; padding:2.6vh 2.4vw; }
+  .k { font-size:3vh; color:var(--dim); }
+  #pn { font-size:7vh; font-weight:500; line-height:1.1; }
+  .pr { display:flex; align-items:baseline; justify-content:space-between; }
+  #pt { font-size:7vh; font-weight:300; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #pc { font-size:3.2vh; color:var(--dim); margin-top:.4vh; }
+  body.now #pn, body.now #pc { color:var(--acc); }
+  #pl { display:flex; justify-content:space-between; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); }
+  #pl div { display:flex; flex-direction:column; align-items:center; font-size:2.6vh; color:var(--dim); }
+  #pl b { font-weight:400; font-size:3.2vh; color:var(--fg); margin-top:.3vh; }
+  #pl .past, #pl .past b { color:var(--past); }
+  #pl .on, #pl .on b { color:var(--acc); }
+  .wrow { display:flex; align-items:center; gap:2vw; }
+  #wt { font-size:9vh; font-weight:200; line-height:1; }
+  #wx { font-size:3.6vh; } #wr, #upd { font-size:2.8vh; color:var(--dim); margin-top:.4vh; }
+  #hp { display:none; align-items:center; gap:1.4vw; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); font-size:3vh; flex-wrap:wrap; }
+  .bar { flex:1; height:1.6vh; border-radius:1vh; background:var(--line); overflow:hidden; min-width:6vw; }
+  #bf { height:100%; width:0; border-radius:1vh; }
+  #bw { width:100%; color:var(--red); font-size:3vh; animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  @media (orientation: portrait) {
+    #app { grid-template-columns:minmax(0,1fr); align-content:center; padding:6vh 6vw; }
+    #clk { font-size:30vw; } #dt { font-size:5vw; } #hj { font-size:3.6vw; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="left">
+    <div id="clk">--:--</div>
+    <div id="dt">&nbsp;</div>
+    <div id="hj">&nbsp;</div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <div class="k" id="pk">Berikutnya</div>
+      <div class="pr"><div id="pn">Memuat…</div><div id="pt"></div></div>
+      <div id="pc">&nbsp;</div>
+      <div id="pl"></div>
+    </div>
+    <div class="card">
+      <div class="wrow"><div id="wt">--°</div><div><div id="wx">Memuat cuaca…</div><div id="wr"></div><div id="upd"></div></div></div>
+      <div id="hp"><span id="bl"></span><div class="bar"><div id="bf"></div></div><span id="bt"></span><div id="bw"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+const CFG = { lat:-6.1783, lon:106.6319, method:20, nightStart:21, nightEnd:5, weatherEveryMin:30 };
+
+const NAMES = [["Fajr","SUBUH"],["Sunrise","TERBIT"],["Dhuhr","DZUHUR"],["Asr","ASHAR"],["Maghrib","MAGHRIB"],["Isha","ISYA"]];
+const HIJRI = ["MUHARRAM","SAFAR","RABIUL AWAL","RABIUL AKHIR","JUMADIL AWAL","JUMADIL AKHIR","RAJAB","SYAKBAN","RAMADHAN","SYAWAL","ZULKAIDAH","ZULHIJAH"];
+const WMO = { 0:"CERAH",1:"CERAH BERAWAN",2:"BERAWAN SEBAGIAN",3:"BERAWAN",45:"BERKABUT",48:"BERKABUT",
+  51:"GERIMIS",53:"GERIMIS",55:"GERIMIS LEBAT",56:"GERIMIS",57:"GERIMIS",61:"HUJAN RINGAN",63:"HUJAN SEDANG",65:"HUJAN LEBAT",
+  66:"HUJAN",67:"HUJAN LEBAT",80:"HUJAN LOKAL",81:"HUJAN LOKAL",82:"HUJAN LEBAT",95:"BADAI PETIR",96:"BADAI PETIR",99:"BADAI PETIR" };
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const toMin = s => { const [h,m] = s.slice(0,5).split(":").map(Number); return h*60+m; };
+function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+
+function nowJkt() {
+  const p = new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Jakarta", hour12:false, year:"numeric", month:"2-digit",
+    day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit" }).formatToParts(new Date())
+    .reduce((a,x)=>(a[x.type]=x.value,a),{});
+  return { y:+p.year, mo:+p.month, d:+p.day, h:+p.hour%24, mi:+p.minute, s:+p.second };
+}
+
+let lastHM = "";
+function drawClock(t){
+  const hm = pad(t.h)+":"+pad(t.mi);
+  if (hm !== lastHM) { $("clk").textContent = hm; lastHM = hm; }
+}
+let prayer = null;
+const CAP = s => s.charAt(0)+s.slice(1).toLowerCase();
+function drawPrayer(t){
+  if (!prayer) { $("pn").textContent = "Memuat…"; return; }
+  const cur = t.h*60 + t.mi;
+  const list = NAMES.map(([k,label]) => ({ label, time: prayer.timings[k].slice(0,5) })).filter(p => p.label !== "TERBIT");
+  let next = list.find(p => toMin(p.time) > cur);
+  const tomorrow = !next; if (tomorrow) next = list[0];
+  const nowP = list.find(p => cur >= toMin(p.time) && cur < toMin(p.time) + 15);
+  const show = nowP || next;
+  $("pk").textContent = nowP ? "Sekarang waktu" : "Berikutnya";
+  $("pn").textContent = CAP(show.label);
+  $("pt").textContent = show.time.replace(":",".");
+  if (nowP) $("pc").textContent = "Selamat menunaikan sholat";
+  else { const diff = toMin(next.time) + (tomorrow ? 1440 : 0) - cur;
+    $("pc").textContent = "dalam " + (Math.floor(diff/60) ? Math.floor(diff/60)+" jam " : "") + (diff%60) + " menit"; }
+  document.body.classList.toggle("now", !!nowP);
+  $("pl").innerHTML = list.map(p => {
+    const cls = p === show ? "on" : (toMin(p.time) <= cur ? "past" : "");
+    return `<div class="${cls}"><span>${CAP(p.label)}</span><b>${p.time.replace(":",".")}</b></div>`;
+  }).join("");
+}
+
+function drawDate(t){
+  const d = new Date();
+  $("dt").textContent = d.toLocaleDateString("id-ID",{ timeZone:"Asia/Jakarta", weekday:"long", day:"numeric", month:"long" });
+  if (prayer && prayer.hijri) {
+    const h = prayer.hijri;
+    $("hj").textContent = `${+h.day} ${CAP(HIJRI[h.month.number-1]).replace(/ (\w)/g,(m,c)=>" "+c.toUpperCase())} ${h.year} H`;
+  }
+  document.documentElement.classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
+}
+
+async function fetchPrayer(t){
+  const key = `${pad(t.d)}-${pad(t.mo)}-${t.y}`;
+  const cached = load("prayer");
+  if (cached && cached.key === key) { prayer = cached; return; }
+  try {
+    const url = `https://api.aladhan.com/v1/timings/${key}?latitude=${CFG.lat}&longitude=${CFG.lon}&method=${CFG.method}&timezonestring=Asia/Jakarta`;
+    const r = await fetch(url, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    prayer = { key, timings:j.data.timings, hijri:j.data.date.hijri };
+    store("prayer", prayer);
+  } catch(e) {
+    if (cached) prayer = cached;
+  }
+}
+
+async function fetchWeather(){
+  const url = "https://api.open-meteo.com/v1/forecast"
+    + `?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m,weather_code`
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJakarta&forecast_days=1";
+  let data, at, stale = false;
+  try {
+    const r = await fetch(url, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json(); at = Date.now(); store("wx", { data, at });
+  } catch(e) {
+    const c = load("wx"); if (!c) { $("wx").textContent = "Cuaca belum ada"; return; }
+    data = c.data; at = c.at; stale = true;
+  }
+  const c = data.current, d = data.daily;
+  $("wt").textContent = `${Math.round(c.temperature_2m)}°`;
+  $("wx").textContent = CAP(WMO[c.weather_code] || "—").replace(/ (\w)/g,(m,x)=>" "+x.toLowerCase());
+  $("wr").textContent = `${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · hujan ${d.precipitation_probability_max[0] ?? 0}%`;
+  const f = new Date(at).toLocaleTimeString("id-ID",{ timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit" });
+  $("upd").textContent = stale ? `offline · data ${f}` : `diperbarui ${f}`;
+}
+
+
+async function readBattery(){
+  try {
+    if (window.JamDinding && JamDinding.battery) {
+      const b = JSON.parse(JamDinding.battery());
+      if (typeof b.level === "number") return b;
+    }
+    if (navigator.getBattery) {
+      const b = await navigator.getBattery();
+      return { level: Math.round(b.level*100), plugged: b.charging, temp: null };
+    }
+  } catch(e) {}
+  return null;
+}
+async function drawBattery(){
+  const b = await readBattery(), el = $("hp");
+  if (!b) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  const unplug = !b.plugged;
+  $("bf").style.width = Math.max(3, b.level) + "%";
+  $("bf").style.background = unplug || b.level <= 20 ? "var(--red)" : (b.plugged ? "var(--green)" : "var(--fg)");
+  $("bl").textContent = b.level + "%" + (b.plugged ? " ⚡" : "");
+  let warn = "";
+  if (typeof b.temp === "number" && b.temp > 0) {
+    $("bt").textContent = b.temp.toFixed(1) + "°C";
+    $("bt").style.color = b.temp >= 40 ? "var(--red)" : (b.temp >= 38 ? "var(--yel)" : "var(--dim)");
+    if (b.temp >= 40) warn = "⚠ Suhu HP tinggi";
+  }
+  if (unplug) warn = "⚠ Charger lepas";
+  $("bw").textContent = warn; $("bw").style.display = warn ? "block" : "none";
+}
+
+let lastDay = "", lastMin = -1, busy = false;
+async function tick(){
+  const t = nowJkt();
+  drawClock(t);
+  if (t.mi === lastMin || busy) return;
+  busy = true;
+  try {
+    const dayKey = `${t.y}-${t.mo}-${t.d}`;
+    if (dayKey !== lastDay) { lastDay = dayKey; await fetchPrayer(t); }
+    if (!prayer) lastDay = "";
+    drawDate(t);
+    drawPrayer(t);
+    lastMin = t.mi;
+  } finally { busy = false; }
+}
+
+tick();
+setInterval(tick, 1000);
+drawBattery();
+setInterval(drawBattery, 30 * 1000);
+fetchWeather();
+setInterval(fetchWeather, CFG.weatherEveryMin * 60 * 1000);
+setTimeout(() => location.reload(), 6 * 60 * 60 * 1000);
+
+const REMOTE = { url:"https://docs.google.com/spreadsheets/d/e/2PACX-1vR93XFrG1U6PnnSAVCvxbsI5yelhuam8Pj48jXJNw4eFc-Hk-92gYZc3naRgX_3hpYrGTjZycyPHNHo/pub?gid=0&single=true&output=csv", self:"standby", themes:["standby","nothing"], everyMin:2 };
+function applyRemote(c){
+  if (!c) return;
+  if (c.malam_mulai !== undefined && c.malam_mulai !== "" && !isNaN(+c.malam_mulai)) CFG.nightStart = +c.malam_mulai;
+  if (c.malam_selesai !== undefined && c.malam_selesai !== "" && !isNaN(+c.malam_selesai)) CFG.nightEnd = +c.malam_selesai;
+  if (REMOTE.themes.includes(c.tema) && c.tema !== REMOTE.self) location.replace(c.tema + ".html");
+}
+async function fetchRemote(){
+  try {
+    const r = await fetch(REMOTE.url + "&_=" + Date.now(), { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const c = {};
+    (await r.text()).split(/\r?\n/).forEach(l => { const p = l.split(","); if (p[0]) c[p[0].trim().toLowerCase()] = (p[1] || "").trim().toLowerCase(); });
+    store("remote", c); applyRemote(c);
+  } catch(e) {}
+}
+applyRemote(load("remote"));
+fetchRemote();
+setInterval(fetchRemote, REMOTE.everyMin * 60 * 1000);
+</script>
+</body>
+</html>
