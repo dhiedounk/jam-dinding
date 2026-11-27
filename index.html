@@ -36,6 +36,12 @@
   .row.now { color:var(--red); }
   #nx { font-size:3.4vh; letter-spacing:.14em; color:var(--red); margin-top:2.4vh; min-height:4vh; }
   #upd { font-size:2.6vh; letter-spacing:.1em; color:var(--faint); margin-top:1.2vh; }
+  #hp { margin-top:2.4vh; padding-top:1.6vh; border-top:1px dashed var(--line); display:none; }
+  #hp .l1 { display:flex; justify-content:space-between; align-items:center; font-size:3.4vh; letter-spacing:.12em; }
+  #hp .bat { display:inline-flex; gap:.5vh; margin-right:1.4vh; vertical-align:middle; }
+  #hp .bat i { width:1.2vh; height:2.4vh; border-radius:.4vh; background:var(--off); display:block; }
+  #hp .warn { margin-top:1vh; font-size:3vh; letter-spacing:.14em; color:var(--red); animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
   @media (orientation: portrait) {
     :root { --d: 2.55vw; }
     #app { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; padding:7vh 7vw; gap:5vh; align-content:center; }
@@ -62,6 +68,7 @@
     <div id="prs"></div>
     <div id="nx"></div>
     <div id="upd"></div>
+    <div id="hp"></div>
   </div>
 </div>
 
@@ -172,6 +179,38 @@ async function fetchWeather(){
   $("upd").textContent = stale ? `OFFLINE · DATA ${f}` : `DIPERBARUI ${f}`;
 }
 
+
+async function readBattery(){
+  try {
+    if (window.JamDinding && JamDinding.battery) {
+      const b = JSON.parse(JamDinding.battery());
+      if (typeof b.level === "number") return b;
+    }
+    if (navigator.getBattery) {
+      const b = await navigator.getBattery();
+      return { level: Math.round(b.level*100), plugged: b.charging, temp: null };
+    }
+  } catch(e) {}
+  return null;
+}
+async function drawBattery(){
+  const b = await readBattery(), el = $("hp");
+  if (!b) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  const on = Math.round(b.level/10), unplug = !b.plugged;
+  const bc = unplug ? "var(--red)" : "var(--fg)";
+  const bars = Array.from({length:10},(_,i)=>`<i style="background:${i<on?bc:'var(--off)'}"></i>`).join("");
+  let tHtml = "", warn = "";
+  if (typeof b.temp === "number" && b.temp > 0) {
+    const tc = b.temp >= 40 ? "var(--red)" : (b.temp >= 38 ? "#f5b400" : "var(--fg)");
+    tHtml = `<span style="color:${tc}">${b.temp.toFixed(1)}°C</span>`;
+    if (b.temp >= 40) warn = "⚠ SUHU TINGGI · CEK HP";
+  }
+  if (unplug) warn = "⚠ CHARGER LEPAS";
+  el.innerHTML = `<div class="l1"><span><span class="bat">${bars}</span>${b.level}%${b.plugged ? " ⚡" : ""}</span>${tHtml}</div>`
+    + (warn ? `<div class="warn">${warn}</div>` : "");
+}
+
 let lastDay = "", lastMin = -1, busy = false;
 async function tick(){
   const t = nowJkt();
@@ -190,6 +229,8 @@ async function tick(){
 
 tick();
 setInterval(tick, 1000);
+drawBattery();
+setInterval(drawBattery, 30 * 1000);
 fetchWeather();
 setInterval(fetchWeather, CFG.weatherEveryMin * 60 * 1000);
 setTimeout(() => location.reload(), 6 * 60 * 60 * 1000);
