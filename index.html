@@ -2,11 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark only">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Jam Dinding</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --d: min(3.8vh, 1.75vw); --g: calc(var(--d) * .32); --red:#d71921; --dim:#8a8a8a; --off:#151515; }
+  :root { color-scheme: dark only; --d: min(3.8vh, 1.75vw); --g: calc(var(--d) * .32); --red:#d71921; --dim:#8a8a8a; --off:#151515; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:#000; color:#f2f2f2; overflow:hidden; cursor:none;
     font-family:'Space Mono', ui-monospace, "Roboto Mono", monospace; -webkit-user-select:none; user-select:none; }
@@ -34,8 +35,8 @@
   #nx { font-size:3.4vh; letter-spacing:.14em; color:var(--red); margin-top:2.4vh; min-height:4vh; }
   #upd { font-size:2.6vh; letter-spacing:.1em; color:#3d3d3d; margin-top:1.2vh; }
   @media (orientation: portrait) {
-    :root { --d: 3.4vw; }
-    #app { grid-template-columns:1fr; grid-template-rows:auto auto; padding:7vh 7vw; gap:5vh; align-content:center; }
+    :root { --d: 2.55vw; }
+    #app { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; padding:7vh 7vw; gap:5vh; align-content:center; }
     .left { gap:3vh; }
     .lbl { font-size:3.4vw; } .rd { width:2.2vw; height:2.2vw; }
     #dt { font-size:4.4vw; } #hj { font-size:3.4vw; } #wx { font-size:3.6vw; }
