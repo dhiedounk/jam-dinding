@@ -7,33 +7,35 @@
 <title>Jam Dinding</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark only; --d: min(3.8vh, 1.75vw); --g: calc(var(--d) * .32); --red:#d71921; --dim:#8a8a8a; --off:#151515; }
+  :root { color-scheme: dark only; --d: min(3.8vh, 1.75vw); --g: calc(var(--d) * .32);
+    --fg:#f2f2f2; --hi:#ffffff; --red:#d71921; --dim:#8a8a8a; --off:#151515; --past:#4d4d4d; --line:#262626; --faint:#3d3d3d; }
+  html.night { --fg:#a9a9a9; --hi:#b3b3b3; --red:#971212; --dim:#606060; --off:#0f0f0f; --past:#363636; --line:#1b1b1b; --faint:#2b2b2b; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; background:#000; color:#f2f2f2; overflow:hidden; cursor:none;
+  html, body { height:100%; background:#000; color:var(--fg); overflow:hidden; cursor:none;
     font-family:'Space Mono', ui-monospace, "Roboto Mono", monospace; -webkit-user-select:none; user-select:none; }
   #app { height:100vh; width:100vw; padding:6vh 4.5vw; display:grid;
-    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:4vw; transition:filter 1.2s ease; }
-  #app.night { filter:brightness(.7); }
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:4vw; }
   .left { display:flex; flex-direction:column; justify-content:space-between; }
   .lbl { font-size:3.2vh; letter-spacing:.35em; color:var(--dim); }
   .rd { display:inline-block; width:2vh; height:2vh; border-radius:50%; background:var(--red); margin-right:1.4vh; vertical-align:.15em; }
   #clk { display:flex; align-items:center; gap:calc(var(--d) * .55); }
   .dg { display:grid; grid-template-columns:repeat(5, var(--d)); grid-template-rows:repeat(7, var(--d)); gap:var(--g); }
-  .dg b { border-radius:50%; background:var(--off); transition:background .25s; }
-  .dg b.on { background:#f2f2f2; }
-  .cl { display:flex; flex-direction:column; gap:calc(var(--d) * 1.3); margin:0 calc(var(--d) * .3); transition:opacity .3s; }
-  .cl b { display:block; width:var(--d); height:var(--d); border-radius:50%; background:#f2f2f2; }
+  .dg b { border-radius:50%; background:var(--off); }
+  .dg b.on { background:var(--fg); }
+  .cl { display:flex; flex-direction:column; gap:calc(var(--d) * 1.3); margin:0 calc(var(--d) * .3); }
+  .cl.off { opacity:.25; }
+  .cl b { display:block; width:var(--d); height:var(--d); border-radius:50%; background:var(--fg); }
   #dt { font-size:4.6vh; letter-spacing:.22em; }
   #hj { font-size:3.2vh; letter-spacing:.18em; color:var(--dim); margin-top:.8vh; }
   #wx { font-size:3.6vh; letter-spacing:.15em; color:var(--dim); margin-top:1.6vh; }
   .right { display:flex; flex-direction:column; justify-content:center; }
   .row { display:flex; justify-content:space-between; align-items:center; font-size:4.2vh; letter-spacing:.14em;
-    padding:1.3vh 0; border-bottom:1px dashed #262626; }
-  .row.past { color:#4d4d4d; }
-  .row.next { color:#fff; }
+    padding:1.3vh 0; border-bottom:1px dashed var(--line); }
+  .row.past { color:var(--past); }
+  .row.next { color:var(--hi); }
   .row.now { color:var(--red); }
   #nx { font-size:3.4vh; letter-spacing:.14em; color:var(--red); margin-top:2.4vh; min-height:4vh; }
-  #upd { font-size:2.6vh; letter-spacing:.1em; color:#3d3d3d; margin-top:1.2vh; }
+  #upd { font-size:2.6vh; letter-spacing:.1em; color:var(--faint); margin-top:1.2vh; }
   @media (orientation: portrait) {
     :root { --d: 2.55vw; }
     #app { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; padding:7vh 7vw; gap:5vh; align-content:center; }
@@ -100,7 +102,7 @@ function drawClock(t){
     $("clk").innerHTML = digit(hm[0])+digit(hm[1])+'<div class="cl" id="cl"><b></b><b></b></div>'+digit(hm[2])+digit(hm[3]);
     lastHM = hm;
   }
-  $("cl").style.opacity = t.s % 2 ? .25 : 1;
+  $("cl").classList.toggle("off", t.s % 2 === 1);
 }
 
 let prayer = null;
@@ -132,7 +134,7 @@ function drawDate(t){
     const h = prayer.hijri;
     $("hj").textContent = `${+h.day} ${HIJRI[h.month.number-1]} ${h.year} H`;
   }
-  $("app").classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
+  document.documentElement.classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
 }
 
 async function fetchPrayer(t){
@@ -170,14 +172,20 @@ async function fetchWeather(){
   $("upd").textContent = stale ? `OFFLINE · DATA ${f}` : `DIPERBARUI ${f}`;
 }
 
-let lastDay = "";
+let lastDay = "", lastMin = -1, busy = false;
 async function tick(){
   const t = nowJkt();
   drawClock(t);
-  const dayKey = `${t.y}-${t.mo}-${t.d}`;
-  if (dayKey !== lastDay) { lastDay = dayKey; await fetchPrayer(t); }
-  drawDate(t);
-  drawPrayer(t);
+  if (t.mi === lastMin || busy) return;
+  busy = true;
+  try {
+    const dayKey = `${t.y}-${t.mo}-${t.d}`;
+    if (dayKey !== lastDay) { lastDay = dayKey; await fetchPrayer(t); }
+    if (!prayer) lastDay = "";
+    drawDate(t);
+    drawPrayer(t);
+    lastMin = t.mi;
+  } finally { busy = false; }
 }
 
 tick();
