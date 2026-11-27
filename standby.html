@@ -232,8 +232,9 @@ async function fetchRemote(){
     if (!r.ok) throw new Error(r.status);
     const c = {};
     (await r.text()).split(/\r?\n/).forEach(l => { const p = l.split(","); if (p[0]) c[p[0].trim().toLowerCase()] = (p[1] || "").trim().toLowerCase(); });
+    console.log("remote ok " + JSON.stringify(c));
     store("remote", c); applyRemote(c);
-  } catch(e) {}
+  } catch(e) { console.warn("remote gagal " + e); }
 }
 applyRemote(load("remote"));
 fetchRemote();
