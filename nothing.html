@@ -235,12 +235,13 @@ fetchWeather();
 setInterval(fetchWeather, CFG.weatherEveryMin * 60 * 1000);
 setTimeout(() => location.reload(), 6 * 60 * 60 * 1000);
 
-const REMOTE = { url:"https://docs.google.com/spreadsheets/d/e/2PACX-1vR93XFrG1U6PnnSAVCvxbsI5yelhuam8Pj48jXJNw4eFc-Hk-92gYZc3naRgX_3hpYrGTjZycyPHNHo/pub?gid=0&single=true&output=csv", self:"nothing", themes:["standby","nothing"], everyMin:2 };
+const REMOTE = { url:"https://docs.google.com/spreadsheets/d/e/2PACX-1vR93XFrG1U6PnnSAVCvxbsI5yelhuam8Pj48jXJNw4eFc-Hk-92gYZc3naRgX_3hpYrGTjZycyPHNHo/pub?gid=0&single=true&output=csv", self:"nothing", themes:["standby","nothing","flip","analog","led"], everyMin:2 };
 function applyRemote(c){
   if (!c) return;
   if (c.malam_mulai !== undefined && c.malam_mulai !== "" && !isNaN(+c.malam_mulai)) CFG.nightStart = +c.malam_mulai;
   if (c.malam_selesai !== undefined && c.malam_selesai !== "" && !isNaN(+c.malam_selesai)) CFG.nightEnd = +c.malam_selesai;
-  if (REMOTE.themes.includes(c.tema) && c.tema !== REMOTE.self) location.replace(c.tema + ".html");
+  const w = wantTheme(c.tema);
+  if (REMOTE.themes.includes(w) && w !== REMOTE.self) location.replace(w + ".html");
 }
 async function fetchRemote(){
   try {
@@ -252,6 +253,43 @@ async function fetchRemote(){
     store("remote", c); applyRemote(c);
   } catch(e) { console.warn("remote gagal " + e); }
 }
+
+const THEME_LABEL = { standby:"StandBy", nothing:"Nothing", flip:"Flip", analog:"Analog", led:"LED" };
+function wantTheme(sheetTema){
+  const L = load("lokal");
+  if (L && L.sheet == null && sheetTema) { L.sheet = sheetTema; store("lokal", L); }
+  if (L && L.sheet === sheetTema) return L.tema;
+  if (L) { try { localStorage.removeItem("lokal"); } catch(e){} }
+  return sheetTema;
+}
+(function(){
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;gap:2vw;flex-wrap:wrap;padding:0 4vw;z-index:99;font-family:Inter,Roboto,sans-serif";
+  REMOTE.themes.forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = THEME_LABEL[t] || t;
+    const on = t === REMOTE.self;
+    b.style.cssText = "font-size:5.5vh;font-weight:600;padding:4.5vh 3.5vw;border-radius:3vh;background:#1c1c1e;color:" + (on ? "#ff9f0a" : "#f5f5f7") + ";border:" + (on ? "3px solid #ff9f0a" : "3px solid #333");
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      store("lokal", { tema:t, sheet:(load("remote") || {}).tema ?? null });
+      ov.style.display = "none";
+      if (t !== REMOTE.self) location.replace(t + ".html");
+    });
+    ov.appendChild(b);
+  });
+  ov.addEventListener("click", () => { ov.style.display = "none"; });
+  document.body.appendChild(ov);
+  let hold = null, hide = null;
+  const start = () => { clearTimeout(hold); hold = setTimeout(() => {
+    ov.style.display = "flex"; clearTimeout(hide); hide = setTimeout(() => { ov.style.display = "none"; }, 10000);
+  }, 1000); };
+  const stop = () => clearTimeout(hold);
+  document.addEventListener("touchstart", start, { passive:true });
+  document.addEventListener("touchend", stop); document.addEventListener("touchmove", stop); document.addEventListener("touchcancel", stop);
+  document.addEventListener("mousedown", start); document.addEventListener("mouseup", stop);
+  document.addEventListener("contextmenu", e => e.preventDefault());
+})();
 applyRemote(load("remote"));
 fetchRemote();
 setInterval(fetchRemote, REMOTE.everyMin * 60 * 1000);

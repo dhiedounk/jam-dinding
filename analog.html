@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark only">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jam Dinding · Analog</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark only; --bg:#000; --acc:#ff453a; --fg:#f5f5f7; --dim:#8e8e93; --card:#141414; --cardline:#1f1f1f; --line:#262626;
+    --red:#ff453a; --green:#30d158; --yel:#ffd60a; --past:#48484a; --rad:2.6vh; --face:#0e0e0e; --tick:#555; --hand:#f5f5f7; }
+  html.night { --acc:#9e2a24; --fg:#9a9a9a; --dim:#5e5e5e; --card:#0a0a0a; --cardline:#121212; --line:#181818; --past:#333; --face:#070707; --tick:#333; --hand:#9a9a9a; --green:#2a7a3e; }
+  html, body { font-family:Inter, Roboto, system-ui, sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--fg); overflow:hidden; cursor:none; -webkit-user-select:none; user-select:none; }
+  #app { height:100vh; width:100vw; padding:4vh 3vw; display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,.95fr); gap:2.5vw; }
+  .left { display:flex; flex-direction:column; justify-content:center; }
+  .right { display:flex; flex-direction:column; gap:2.4vh; justify-content:center; }
+  .card { background:var(--card); border-radius:var(--rad); padding:2.6vh 2vw; border:1px solid var(--cardline); }
+  .k { font-size:3.6vh; font-weight:500; color:var(--dim); }
+  .pr { display:flex; align-items:baseline; justify-content:space-between; }
+  #pn { font-size:8vh; font-weight:700; line-height:1.1; }
+  #pt { font-size:8vh; font-weight:600; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #pc { font-size:3.6vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
+  body.now #pn, body.now #pc { color:var(--acc); }
+  #pl { display:flex; justify-content:space-between; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); }
+  #pl div { display:flex; flex-direction:column; align-items:center; font-size:3vh; font-weight:500; color:var(--dim); }
+  #pl b { font-weight:600; font-size:3.8vh; color:var(--fg); margin-top:.3vh; }
+  #pl .past, #pl .past b { color:var(--past); }
+  #pl .on, #pl .on b { color:var(--acc); }
+  .wrow { display:flex; align-items:center; gap:2vw; }
+  #wt { font-size:11vh; font-weight:600; line-height:1; }
+  #wx { font-size:4.2vh; font-weight:600; } #wr, #upd { font-size:3.2vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
+  #hp { display:none; align-items:center; gap:1.4vw; margin-top:2vh; padding-top:1.6vh; border-top:1px solid var(--line); font-size:3.6vh; font-weight:600; flex-wrap:wrap; }
+  .bar { flex:1; height:1.6vh; border-radius:1vh; background:var(--line); overflow:hidden; min-width:6vw; }
+  #bf { height:100%; width:0; border-radius:1vh; }
+  #bw { width:100%; color:var(--red); font-size:3vh; animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  #dt { font-size:6.5vh; font-weight:600; margin-top:3vh; }
+  #hj { font-size:4.4vh; font-weight:500; color:var(--dim); margin-top:.6vh; }
+
+  #app { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:3vw; }
+  .left { align-items:center; }
+  #face { height:88vh; width:88vh; max-width:100%; }
+  .right { gap:2vh; }
+  #dt { font-size:6vh; margin-top:0; } #hj { font-size:3.8vh; margin-bottom:.6vh; }
+  #pn, #pt { font-size:7vh; } #wt { font-size:9vh; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="left">
+    <svg id="face" viewBox="-100 -100 200 200"><circle r="98" fill="var(--face)" stroke="var(--line)" stroke-width="1"/><line x1="0.0" y1="-82.0" x2="0.0" y2="-93.0" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="9.1" y1="-86.5" x2="9.7" y2="-92.5" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="18.1" y1="-85.1" x2="19.3" y2="-91.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="26.9" y1="-82.7" x2="28.7" y2="-88.4" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="35.4" y1="-79.5" x2="37.8" y2="-85.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="41.0" y1="-71.0" x2="46.5" y2="-80.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="51.1" y1="-70.4" x2="54.7" y2="-75.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="58.2" y1="-64.7" x2="62.2" y2="-69.1" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="64.7" y1="-58.2" x2="69.1" y2="-62.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="70.4" y1="-51.1" x2="75.2" y2="-54.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="71.0" y1="-41.0" x2="80.5" y2="-46.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="79.5" y1="-35.4" x2="85.0" y2="-37.8" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="82.7" y1="-26.9" x2="88.4" y2="-28.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="85.1" y1="-18.1" x2="91.0" y2="-19.3" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="86.5" y1="-9.1" x2="92.5" y2="-9.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="82.0" y1="-0.0" x2="93.0" y2="-0.0" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="86.5" y1="9.1" x2="92.5" y2="9.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="85.1" y1="18.1" x2="91.0" y2="19.3" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="82.7" y1="26.9" x2="88.4" y2="28.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="79.5" y1="35.4" x2="85.0" y2="37.8" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="71.0" y1="41.0" x2="80.5" y2="46.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="70.4" y1="51.1" x2="75.2" y2="54.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="64.7" y1="58.2" x2="69.1" y2="62.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="58.2" y1="64.7" x2="62.2" y2="69.1" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="51.1" y1="70.4" x2="54.7" y2="75.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="41.0" y1="71.0" x2="46.5" y2="80.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="35.4" y1="79.5" x2="37.8" y2="85.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="26.9" y1="82.7" x2="28.7" y2="88.4" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="18.1" y1="85.1" x2="19.3" y2="91.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="9.1" y1="86.5" x2="9.7" y2="92.5" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="0.0" y1="82.0" x2="0.0" y2="93.0" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-9.1" y1="86.5" x2="-9.7" y2="92.5" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-18.1" y1="85.1" x2="-19.3" y2="91.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-26.9" y1="82.7" x2="-28.7" y2="88.4" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-35.4" y1="79.5" x2="-37.8" y2="85.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-41.0" y1="71.0" x2="-46.5" y2="80.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-51.1" y1="70.4" x2="-54.7" y2="75.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-58.2" y1="64.7" x2="-62.2" y2="69.1" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-64.7" y1="58.2" x2="-69.1" y2="62.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-70.4" y1="51.1" x2="-75.2" y2="54.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-71.0" y1="41.0" x2="-80.5" y2="46.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-79.5" y1="35.4" x2="-85.0" y2="37.8" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-82.7" y1="26.9" x2="-88.4" y2="28.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-85.1" y1="18.1" x2="-91.0" y2="19.3" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-86.5" y1="9.1" x2="-92.5" y2="9.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-82.0" y1="0.0" x2="-93.0" y2="0.0" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-86.5" y1="-9.1" x2="-92.5" y2="-9.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-85.1" y1="-18.1" x2="-91.0" y2="-19.3" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-82.7" y1="-26.9" x2="-88.4" y2="-28.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-79.5" y1="-35.4" x2="-85.0" y2="-37.8" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-71.0" y1="-41.0" x2="-80.5" y2="-46.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-70.4" y1="-51.1" x2="-75.2" y2="-54.7" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-64.7" y1="-58.2" x2="-69.1" y2="-62.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-58.2" y1="-64.7" x2="-62.2" y2="-69.1" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-51.1" y1="-70.4" x2="-54.7" y2="-75.2" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-41.0" y1="-71.0" x2="-46.5" y2="-80.5" stroke="var(--hand)" stroke-width="3" stroke-linecap="round"/><line x1="-35.4" y1="-79.5" x2="-37.8" y2="-85.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-26.9" y1="-82.7" x2="-28.7" y2="-88.4" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-18.1" y1="-85.1" x2="-19.3" y2="-91.0" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><line x1="-9.1" y1="-86.5" x2="-9.7" y2="-92.5" stroke="var(--tick)" stroke-width="1" stroke-linecap="round"/><text x="-0.0" y="-70.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--dim)" font-family="Inter,sans-serif">12</text><text x="70.0" y="-0.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--dim)" font-family="Inter,sans-serif">3</text><text x="0.0" y="70.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--dim)" font-family="Inter,sans-serif">6</text><text x="-70.0" y="0.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--dim)" font-family="Inter,sans-serif">9</text>
+      <line id="hh" y1="10" y2="-50" stroke="var(--hand)" stroke-width="7" stroke-linecap="round"/>
+      <line id="mh" y1="12" y2="-76" stroke="var(--hand)" stroke-width="4.5" stroke-linecap="round"/>
+      <line id="sh" y1="18" y2="-84" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle r="5" fill="var(--acc)"/><circle r="2" fill="var(--face)"/></svg>
+  </div>
+  <div class="right">
+    <div><div id="dt">&nbsp;</div><div id="hj">&nbsp;</div></div>
+    <div class="card">
+      <div class="k" id="pk">Berikutnya</div>
+      <div class="pr"><div id="pn">Memuat…</div><div id="pt"></div></div>
+      <div id="pc">&nbsp;</div>
+      <div id="pl"></div>
+    </div>
+    <div class="card">
+      <div class="wrow"><div id="wt">--°</div><div><div id="wx">Memuat cuaca…</div><div id="wr"></div><div id="upd"></div></div></div>
+      <div id="hp"><span id="bl"></span><div class="bar"><div id="bf"></div></div><span id="bt"></span><div id="bw"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+const CFG = { lat:-6.1783, lon:106.6319, method:20, nightStart:21, nightEnd:5, weatherEveryMin:30 };
+
+const NAMES = [["Fajr","SUBUH"],["Sunrise","TERBIT"],["Dhuhr","DZUHUR"],["Asr","ASHAR"],["Maghrib","MAGHRIB"],["Isha","ISYA"]];
+const HIJRI = ["MUHARRAM","SAFAR","RABIUL AWAL","RABIUL AKHIR","JUMADIL AWAL","JUMADIL AKHIR","RAJAB","SYAKBAN","RAMADHAN","SYAWAL","ZULKAIDAH","ZULHIJAH"];
+const WMO = { 0:"CERAH",1:"CERAH BERAWAN",2:"BERAWAN SEBAGIAN",3:"BERAWAN",45:"BERKABUT",48:"BERKABUT",
+  51:"GERIMIS",53:"GERIMIS",55:"GERIMIS LEBAT",56:"GERIMIS",57:"GERIMIS",61:"HUJAN RINGAN",63:"HUJAN SEDANG",65:"HUJAN LEBAT",
+  66:"HUJAN",67:"HUJAN LEBAT",80:"HUJAN LOKAL",81:"HUJAN LOKAL",82:"HUJAN LEBAT",95:"BADAI PETIR",96:"BADAI PETIR",99:"BADAI PETIR" };
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const toMin = s => { const [h,m] = s.slice(0,5).split(":").map(Number); return h*60+m; };
+function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+
+function nowJkt() {
+  const p = new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Jakarta", hour12:false, year:"numeric", month:"2-digit",
+    day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit" }).formatToParts(new Date())
+    .reduce((a,x)=>(a[x.type]=x.value,a),{});
+  return { y:+p.year, mo:+p.month, d:+p.day, h:+p.hour%24, mi:+p.minute, s:+p.second };
+}
+
+let lastHM = "";
+function drawClock(t){
+  const hm = pad(t.h)+":"+pad(t.mi);
+  if (hm !== lastHM) { $("clk").textContent = hm; lastHM = hm; }
+}
+let prayer = null;
+const CAP = s => s.charAt(0)+s.slice(1).toLowerCase();
+function drawPrayer(t){
+  if (!prayer) { $("pn").textContent = "Memuat…"; return; }
+  const cur = t.h*60 + t.mi;
+  const list = NAMES.map(([k,label]) => ({ label, time: prayer.timings[k].slice(0,5) })).filter(p => p.label !== "TERBIT");
+  let next = list.find(p => toMin(p.time) > cur);
+  const tomorrow = !next; if (tomorrow) next = list[0];
+  const nowP = list.find(p => cur >= toMin(p.time) && cur < toMin(p.time) + 15);
+  const show = nowP || next;
+  $("pk").textContent = nowP ? "Sekarang waktu" : "Berikutnya";
+  $("pn").textContent = CAP(show.label);
+  $("pt").textContent = show.time.replace(":",".");
+  if (nowP) $("pc").textContent = "Selamat menunaikan sholat";
+  else { const diff = toMin(next.time) + (tomorrow ? 1440 : 0) - cur;
+    $("pc").textContent = "dalam " + (Math.floor(diff/60) ? Math.floor(diff/60)+" jam " : "") + (diff%60) + " menit"; }
+  document.body.classList.toggle("now", !!nowP);
+  $("pl").innerHTML = list.map(p => {
+    const cls = p === show ? "on" : (toMin(p.time) <= cur ? "past" : "");
+    return `<div class="${cls}"><span>${CAP(p.label)}</span><b>${p.time.replace(":",".")}</b></div>`;
+  }).join("");
+}
+
+function drawDate(t){
+  const d = new Date();
+  $("dt").textContent = d.toLocaleDateString("id-ID",{ timeZone:"Asia/Jakarta", weekday:"long", day:"numeric", month:"long" });
+  if (prayer && prayer.hijri) {
+    const h = prayer.hijri;
+    $("hj").textContent = `${+h.day} ${CAP(HIJRI[h.month.number-1]).replace(/ (\w)/g,(m,c)=>" "+c.toUpperCase())} ${h.year} H`;
+  }
+  document.documentElement.classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
+}
+
+async function fetchPrayer(t){
+  const key = `${pad(t.d)}-${pad(t.mo)}-${t.y}`;
+  const cached = load("prayer");
+  if (cached && cached.key === key) { prayer = cached; return; }
+  try {
+    const url = `https://api.aladhan.com/v1/timings/${key}?latitude=${CFG.lat}&longitude=${CFG.lon}&method=${CFG.method}&timezonestring=Asia/Jakarta`;
+    const r = await fetch(url, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    prayer = { key, timings:j.data.timings, hijri:j.data.date.hijri };
+    store("prayer", prayer);
+  } catch(e) {
+    if (cached) prayer = cached;
+  }
+}
+
+async function fetchWeather(){
+  const url = "https://api.open-meteo.com/v1/forecast"
+    + `?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m,weather_code`
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJakarta&forecast_days=1";
+  let data, at, stale = false;
+  try {
+    const r = await fetch(url, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json(); at = Date.now(); store("wx", { data, at });
+  } catch(e) {
+    const c = load("wx"); if (!c) { $("wx").textContent = "Cuaca belum ada"; return; }
+    data = c.data; at = c.at; stale = true;
+  }
+  const c = data.current, d = data.daily;
+  $("wt").textContent = `${Math.round(c.temperature_2m)}°`;
+  $("wx").textContent = CAP(WMO[c.weather_code] || "—").replace(/ (\w)/g,(m,x)=>" "+x.toLowerCase());
+  $("wr").textContent = `${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · hujan ${d.precipitation_probability_max[0] ?? 0}%`;
+  const f = new Date(at).toLocaleTimeString("id-ID",{ timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit" });
+  $("upd").textContent = stale ? `offline · data ${f}` : `diperbarui ${f}`;
+}
+
+
+async function readBattery(){
+  try {
+    if (window.JamDinding && JamDinding.battery) {
+      const b = JSON.parse(JamDinding.battery());
+      if (typeof b.level === "number") return b;
+    }
+    if (navigator.getBattery) {
+      const b = await navigator.getBattery();
+      return { level: Math.round(b.level*100), plugged: b.charging, temp: null };
+    }
+  } catch(e) {}
+  return null;
+}
+async function drawBattery(){
+  const b = await readBattery(), el = $("hp");
+  if (!b) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  const unplug = !b.plugged;
+  $("bf").style.width = Math.max(3, b.level) + "%";
+  $("bf").style.background = unplug || b.level <= 20 ? "var(--red)" : (b.plugged ? "var(--green)" : "var(--fg)");
+  $("bl").textContent = b.level + "%" + (b.plugged ? " ⚡" : "");
+  let warn = "";
+  if (typeof b.temp === "number" && b.temp > 0) {
+    $("bt").textContent = b.temp.toFixed(1) + "°C";
+    $("bt").style.color = b.temp >= 40 ? "var(--red)" : (b.temp >= 38 ? "var(--yel)" : "var(--dim)");
+    if (b.temp >= 40) warn = "⚠ Suhu HP tinggi";
+  }
+  if (unplug) warn = "⚠ Charger lepas";
+  $("bw").textContent = warn; $("bw").style.display = warn ? "block" : "none";
+}
+
+let lastDay = "", lastMin = -1, busy = false;
+async function tick(){
+  const t = nowJkt();
+  drawClock(t);
+  if (t.mi === lastMin || busy) return;
+  busy = true;
+  try {
+    const dayKey = `${t.y}-${t.mo}-${t.d}`;
+    if (dayKey !== lastDay) { lastDay = dayKey; await fetchPrayer(t); }
+    if (!prayer) lastDay = "";
+    drawDate(t);
+    drawPrayer(t);
+    lastMin = t.mi;
+  } finally { busy = false; }
+}
+
+tick();
+setInterval(tick, 1000);
+drawBattery();
+setInterval(drawBattery, 30 * 1000);
+fetchWeather();
+setInterval(fetchWeather, CFG.weatherEveryMin * 60 * 1000);
+setTimeout(() => location.reload(), 6 * 60 * 60 * 1000);
+
+const REMOTE = { url:"https://docs.google.com/spreadsheets/d/e/2PACX-1vR93XFrG1U6PnnSAVCvxbsI5yelhuam8Pj48jXJNw4eFc-Hk-92gYZc3naRgX_3hpYrGTjZycyPHNHo/pub?gid=0&single=true&output=csv", self:"analog", themes:["standby","nothing","flip","analog","led"], everyMin:2 };
+function applyRemote(c){
+  if (!c) return;
+  if (c.malam_mulai !== undefined && c.malam_mulai !== "" && !isNaN(+c.malam_mulai)) CFG.nightStart = +c.malam_mulai;
+  if (c.malam_selesai !== undefined && c.malam_selesai !== "" && !isNaN(+c.malam_selesai)) CFG.nightEnd = +c.malam_selesai;
+  const w = wantTheme(c.tema);
+  if (REMOTE.themes.includes(w) && w !== REMOTE.self) location.replace(w + ".html");
+}
+async function fetchRemote(){
+  try {
+    const r = await fetch(REMOTE.url + "&_=" + Date.now(), { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const c = {};
+    (await r.text()).split(/\r?\n/).forEach(l => { const p = l.split(","); if (p[0]) c[p[0].trim().toLowerCase()] = (p[1] || "").trim().toLowerCase(); });
+    console.log("remote ok " + JSON.stringify(c));
+    store("remote", c); applyRemote(c);
+  } catch(e) { console.warn("remote gagal " + e); }
+}
+
+const THEME_LABEL = { standby:"StandBy", nothing:"Nothing", flip:"Flip", analog:"Analog", led:"LED" };
+function wantTheme(sheetTema){
+  const L = load("lokal");
+  if (L && L.sheet == null && sheetTema) { L.sheet = sheetTema; store("lokal", L); }
+  if (L && L.sheet === sheetTema) return L.tema;
+  if (L) { try { localStorage.removeItem("lokal"); } catch(e){} }
+  return sheetTema;
+}
+(function(){
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;gap:2vw;flex-wrap:wrap;padding:0 4vw;z-index:99;font-family:Inter,Roboto,sans-serif";
+  REMOTE.themes.forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = THEME_LABEL[t] || t;
+    const on = t === REMOTE.self;
+    b.style.cssText = "font-size:5.5vh;font-weight:600;padding:4.5vh 3.5vw;border-radius:3vh;background:#1c1c1e;color:" + (on ? "#ff9f0a" : "#f5f5f7") + ";border:" + (on ? "3px solid #ff9f0a" : "3px solid #333");
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      store("lokal", { tema:t, sheet:(load("remote") || {}).tema ?? null });
+      ov.style.display = "none";
+      if (t !== REMOTE.self) location.replace(t + ".html");
+    });
+    ov.appendChild(b);
+  });
+  ov.addEventListener("click", () => { ov.style.display = "none"; });
+  document.body.appendChild(ov);
+  let hold = null, hide = null;
+  const start = () => { clearTimeout(hold); hold = setTimeout(() => {
+    ov.style.display = "flex"; clearTimeout(hide); hide = setTimeout(() => { ov.style.display = "none"; }, 10000);
+  }, 1000); };
+  const stop = () => clearTimeout(hold);
+  document.addEventListener("touchstart", start, { passive:true });
+  document.addEventListener("touchend", stop); document.addEventListener("touchmove", stop); document.addEventListener("touchcancel", stop);
+  document.addEventListener("mousedown", start); document.addEventListener("mouseup", stop);
+  document.addEventListener("contextmenu", e => e.preventDefault());
+})();
+applyRemote(load("remote"));
+fetchRemote();
+setInterval(fetchRemote, REMOTE.everyMin * 60 * 1000);
+
+
+function drawClock(t){
+  const s = t.s, m = t.mi + s/60, h = (t.h % 12) + m/60;
+  $("hh").setAttribute("transform", "rotate(" + (h*30).toFixed(2) + ")");
+  $("mh").setAttribute("transform", "rotate(" + (m*6).toFixed(2) + ")");
+  $("sh").setAttribute("transform", "rotate(" + (s*6) + ")");
+}
+</script>
+</body>
+</html>

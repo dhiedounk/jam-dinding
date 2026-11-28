@@ -4,6 +4,10 @@
 <style>html,body{background:#000;margin:0;height:100%}</style></head>
 <body><script>
 var t = "standby";
-try { var c = JSON.parse(localStorage.getItem("remote")); if (c && (c.tema === "standby" || c.tema === "nothing")) t = c.tema; } catch(e) {}
+try {
+  var c = JSON.parse(localStorage.getItem("remote")) || {}, L = JSON.parse(localStorage.getItem("lokal"));
+  var w = (L && (L.sheet == null || L.sheet === c.tema)) ? L.tema : c.tema;
+  if (["standby","nothing","flip","analog","led"].indexOf(w) >= 0) t = w;
+} catch(e) {}
 location.replace(t + ".html");
 </script></body></html>
