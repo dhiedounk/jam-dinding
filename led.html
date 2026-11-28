@@ -7,9 +7,9 @@
 <title>Jam Dinding · LED</title>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark only; --bg:#000; --acc:#ff6a00; --fg:#ff8a2a; --dim:#a04a10; --card:#0b0502; --cardline:#2a1200; --line:#2a1200;
-    --red:#ff2a1a; --green:#ff8a2a; --yel:#ffb000; --past:#4a2408; --rad:1vh; --off:#1e0d02; }
-  html.night { --acc:#b23a00; --fg:#a34a12; --dim:#6a2e08; --card:#060201; --cardline:#1a0b00; --line:#1a0b00; --past:#2e1604; --off:#120700; --green:#a34a12; }
+  :root { color-scheme: dark only; --bg:#000; --acc:#5ef03a; --fg:#7cf25c; --dim:#3a8f24; --card:#030a02; --cardline:#123009; --line:#123009;
+    --red:#ff4a3a; --green:#5ef03a; --yel:#e8f03a; --past:#1d4012; --rad:1vh; --off:#0c1f07; --rainfg:#5ef03a; --rainbg:#0f2a08; }
+  html.night { --acc:#2f9a1d; --fg:#3c9a26; --dim:#215a14; --card:#020601; --cardline:#0a1c05; --line:#0a1c05; --past:#12280b; --off:#081405; --green:#2f9a1d; --rainfg:#2f9a1d; --rainbg:#071404; }
   html, body { font-family:"Share Tech Mono", ui-monospace, monospace; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--bg); color:var(--fg); overflow:hidden; cursor:none; -webkit-user-select:none; user-select:none; }
@@ -18,7 +18,7 @@
   .right { display:flex; flex-direction:column; gap:2.4vh; justify-content:center; }
   .card { background:var(--card); border-radius:var(--rad); padding:2.6vh 2vw; border:1px solid var(--cardline); }
   .k { font-size:3.6vh; font-weight:500; color:var(--dim); }
-  .pr { display:flex; align-items:baseline; justify-content:space-between; }
+  .pr { display:flex; align-items:baseline; justify-content:space-between; gap:1.5vw; }
   #pn { font-size:8vh; font-weight:700; line-height:1.1; }
   #pt { font-size:8vh; font-weight:600; color:var(--acc); font-variant-numeric:tabular-nums; }
   #pc { font-size:3.6vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
@@ -38,8 +38,16 @@
   @keyframes blink { 50% { opacity:.3; } }
   #dt { font-size:6.5vh; font-weight:600; margin-top:3vh; }
   #hj { font-size:4.4vh; font-weight:500; color:var(--dim); margin-top:.6vh; }
+  #rain { display:none; margin-top:1vh; font-size:3.2vh; font-weight:600; color:var(--rainfg,#8ec8ff); background:var(--rainbg,#12304d); border-radius:1vh; padding:.5vh 1vw; }
+  #rm { font-size:4vh; font-weight:600; color:var(--acc); margin-top:.6vh; }
+  #rm:empty { display:none; }
+  body.soon .right .card:first-of-type, body.adzan .right .card:first-of-type { outline:.5vh solid var(--acc); }
+  body.soon #pc { font-size:7vh; font-weight:700; color:var(--acc); font-variant-numeric:tabular-nums; }
+  body.adzan .right .card:first-of-type { animation:pulse 1s ease-in-out infinite; }
+  body.adzan #pc { color:var(--acc); font-weight:700; }
+  @keyframes pulse { 50% { opacity:.35; } }
 
-  #clk { display:flex; align-items:center; --h:min(50vh, 14.5vw); }
+  #clk { display:flex; align-items:center; --h:min(62vh, 21.5vw); }
   .sd { position:relative; width:calc(var(--h)*.52); height:var(--h); margin:0 calc(var(--h)*.06); transform:skewX(-7deg); }
   .sd i { position:absolute; background:var(--off); border-radius:calc(var(--h)*.03); }
   .sd i.on { background:var(--acc); }
@@ -51,11 +59,11 @@
   .col { display:flex; flex-direction:column; gap:calc(var(--h)*.28); margin:0 calc(var(--h)*.05); }
   .col i { width:calc(var(--h)*.09); height:calc(var(--h)*.09); background:var(--acc); display:block; }
   .col.off i { background:var(--off); }
-  #app { grid-template-columns:minmax(0,1.7fr) minmax(0,1.05fr); }
-  #dt, #hj, .k, #pc, #wr, #upd, #wx, #pl div { text-transform:uppercase; letter-spacing:.06em; }
-  #pl div { font-size:2.7vh; } #pl b { font-size:3.4vh; letter-spacing:0; }
+  #app { grid-template-columns:minmax(0,2fr) minmax(0,.95fr); }
+  #dt, #hj, #rm, .k, #pc, #wr, #upd, #wx, #rain, #pl div { text-transform:uppercase; letter-spacing:.06em; }
+  #pl { gap:.8vw; } #pl div { font-size:2.3vh; letter-spacing:.02em; } #pl b { font-size:3vh; letter-spacing:0; }
   #wx { font-size:3.8vh; } #wr, #upd { font-size:2.9vh; }
-  #pn, #pt { font-size:7.5vh; } #wt { font-size:10vh; }
+  #pn, #pt { font-size:6.6vh; } #wt { font-size:10vh; }
   #dt { font-weight:400; color:var(--fg); } #hj { color:var(--dim); }
   #pn, #pt, #wt, #wx, #pl b, #hp { font-weight:400; }
   #pn { text-transform:uppercase; letter-spacing:.06em; }
@@ -69,6 +77,7 @@
     <div id="clk"></div>
     <div id="dt">&nbsp;</div>
     <div id="hj">&nbsp;</div>
+    <div id="rm"></div>
   </div>
   <div class="right">
     <div class="card">
@@ -79,6 +88,7 @@
     </div>
     <div class="card">
       <div class="wrow"><div id="wt">--°</div><div><div id="wx">Memuat cuaca…</div><div id="wr"></div><div id="upd"></div></div></div>
+      <div id="rain"></div>
       <div id="hp"><span id="bl"></span><div class="bar"><div id="bf"></div></div><span id="bt"></span><div id="bw"></div></div>
     </div>
   </div>
@@ -110,6 +120,37 @@ function drawClock(t){
   const hm = pad(t.h)+":"+pad(t.mi);
   if (hm !== lastHM) { $("clk").textContent = hm; lastHM = hm; }
 }
+
+const RAIN_MIN = 80;
+function rainBadge(data){
+  const h = data && data.hourly;
+  if (!h || !h.time) return "";
+  const nowH = new Date().toLocaleString("sv-SE",{ timeZone:"Asia/Jakarta" }).slice(0,13).replace(" ","T");
+  for (let i = 0; i < h.time.length; i++) {
+    if (h.time[i].slice(0,13) < nowH) continue;
+    const p = h.precipitation_probability[i];
+    if (p != null && p >= RAIN_MIN) return (h.time[i].slice(0,13) === nowH ? "mulai sekarang" : "±" + h.time[i].slice(11,13) + ".00") + " (" + p + "%)";
+  }
+  return "";
+}
+let SOON = null;
+function soonTick(){
+  if (!SOON) return;
+  const t = nowJkt();
+  let left = SOON.target*60 - (t.h*3600 + t.mi*60 + t.s);
+  if (left < 0) left += 86400;
+  if (left > 600) return;
+  const mm = pad(Math.floor(left/60)), ss = pad(left%60);
+  SOON.show(mm + ":" + ss);
+}
+setInterval(soonTick, 1000);
+function ramadanInfo(){
+  if (!prayer || !prayer.hijri) return "";
+  const m = prayer.hijri.month.number, d = +prayer.hijri.day;
+  if (m === 9) return { during:true, day:d, imsak:(prayer.timings.Imsak||"").slice(0,5).replace(":","."), buka:prayer.timings.Maghrib.slice(0,5).replace(":",".") };
+  if (m === 8) return { during:false, left: 30 - d + 1 };
+  return "";
+}
 let prayer = null;
 const CAP = s => s.charAt(0)+s.slice(1).toLowerCase();
 function drawPrayer(t){
@@ -118,15 +159,20 @@ function drawPrayer(t){
   const list = NAMES.map(([k,label]) => ({ label, time: prayer.timings[k].slice(0,5) })).filter(p => p.label !== "TERBIT");
   let next = list.find(p => toMin(p.time) > cur);
   const tomorrow = !next; if (tomorrow) next = list[0];
-  const nowP = list.find(p => cur >= toMin(p.time) && cur < toMin(p.time) + 15);
+  const nowP = list.find(p => cur >= toMin(p.time) && cur < toMin(p.time) + 3);
   const show = nowP || next;
-  $("pk").textContent = nowP ? "Sekarang waktu" : "Berikutnya";
+  const diff = toMin(next.time) + (tomorrow ? 1440 : 0) - cur;
+  const soon = !nowP && diff <= 10;
+  $("pk").textContent = nowP ? "Waktunya sholat" : (soon ? "Sebentar lagi" : "Berikutnya");
   $("pn").textContent = CAP(show.label);
   $("pt").textContent = show.time.replace(":",".");
+  SOON = null;
   if (nowP) $("pc").textContent = "Selamat menunaikan sholat";
-  else { const diff = toMin(next.time) + (tomorrow ? 1440 : 0) - cur;
-    $("pc").textContent = "dalam " + (Math.floor(diff/60) ? Math.floor(diff/60)+" jam " : "") + (diff%60) + " menit"; }
+  else if (soon) { SOON = { target: toMin(next.time) + (tomorrow ? 1440 : 0), show: v => { $("pc").textContent = v + " lagi"; } }; soonTick(); }
+  else $("pc").textContent = "dalam " + (Math.floor(diff/60) ? Math.floor(diff/60)+" jam " : "") + (diff%60) + " menit";
   document.body.classList.toggle("now", !!nowP);
+  document.body.classList.toggle("adzan", !!nowP);
+  document.body.classList.toggle("soon", soon);
   $("pl").innerHTML = list.map(p => {
     const cls = p === show ? "on" : (toMin(p.time) <= cur ? "past" : "");
     return `<div class="${cls}"><span>${CAP(p.label)}</span><b>${p.time.replace(":",".")}</b></div>`;
@@ -139,6 +185,8 @@ function drawDate(t){
   if (prayer && prayer.hijri) {
     const h = prayer.hijri;
     $("hj").textContent = `${+h.day} ${CAP(HIJRI[h.month.number-1]).replace(/ (\w)/g,(m,c)=>" "+c.toUpperCase())} ${h.year} H`;
+    const R = ramadanInfo();
+    $("rm").textContent = !R ? "" : (R.during ? `Ramadhan hari ke-${R.day} · Imsak ${R.imsak} · Buka ${R.buka}` : (R.left <= 30 ? `Ramadhan ±${R.left} hari lagi` : ""));
   }
   document.documentElement.classList.toggle("night", t.h >= CFG.nightStart || t.h < CFG.nightEnd);
 }
@@ -162,7 +210,7 @@ async function fetchPrayer(t){
 async function fetchWeather(){
   const url = "https://api.open-meteo.com/v1/forecast"
     + `?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m,weather_code`
-    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJakarta&forecast_days=1";
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=precipitation_probability&forecast_hours=7&timezone=Asia%2FJakarta&forecast_days=1";
   let data, at, stale = false;
   try {
     const r = await fetch(url, { cache:"no-store" });
@@ -178,6 +226,9 @@ async function fetchWeather(){
   $("wr").textContent = `${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · hujan ${d.precipitation_probability_max[0] ?? 0}%`;
   const f = new Date(at).toLocaleTimeString("id-ID",{ timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit" });
   $("upd").textContent = stale ? `offline · data ${f}` : `diperbarui ${f}`;
+  const rb = rainBadge(data);
+  $("rain").textContent = rb ? "☂ Bawa payung · hujan " + rb : "";
+  $("rain").style.display = rb ? "inline-block" : "none";
 }
 
 

@@ -18,7 +18,7 @@
   .right { display:flex; flex-direction:column; gap:2.4vh; justify-content:center; }
   .card { background:var(--card); border-radius:var(--rad); padding:2.6vh 2vw; border:1px solid var(--cardline); }
   .k { font-size:3.6vh; font-weight:500; color:var(--dim); }
-  .pr { display:flex; align-items:baseline; justify-content:space-between; }
+  .pr { display:flex; align-items:baseline; justify-content:space-between; gap:1.5vw; }
   #pn { font-size:8vh; font-weight:700; line-height:1.1; }
   #pt { font-size:8vh; font-weight:600; color:var(--acc); font-variant-numeric:tabular-nums; }
   #pc { font-size:3.6vh; font-weight:500; color:var(--dim); margin-top:.4vh; }
@@ -38,15 +38,24 @@
   @keyframes blink { 50% { opacity:.3; } }
   #dt { font-size:6.5vh; font-weight:600; margin-top:3vh; }
   #hj { font-size:4.4vh; font-weight:500; color:var(--dim); margin-top:.6vh; }
+  #rain { display:none; margin-top:1vh; font-size:3.2vh; font-weight:600; color:var(--rainfg,#8ec8ff); background:var(--rainbg,#12304d); border-radius:1vh; padding:.5vh 1vw; }
+  #rm { font-size:4vh; font-weight:600; color:var(--acc); margin-top:.6vh; }
+  #rm:empty { display:none; }
+  body.soon .right .card:first-of-type, body.adzan .right .card:first-of-type { outline:.5vh solid var(--acc); }
+  body.soon #pc { font-size:7vh; font-weight:700; color:var(--acc); font-variant-numeric:tabular-nums; }
+  body.adzan .right .card:first-of-type { animation:pulse 1s ease-in-out infinite; }
+  body.adzan #pc { color:var(--acc); font-weight:700; }
+  @keyframes pulse { 50% { opacity:.35; } }
 
   #clk { display:flex; align-items:center; gap:1.6vw; }
   .tile { position:relative; display:flex; gap:.6vw; }
-  .fd { position:relative; width:min(27vh, 12.5vw); height:min(40vh, 18.5vw); background:linear-gradient(var(--tile) 50%, var(--tile2) 50%); border-radius:2.2vh;
-    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:min(34vh, 15.5vw); color:var(--num); font-variant-numeric:tabular-nums; line-height:1; overflow:hidden; }
+  #app { grid-template-columns:minmax(0,2fr) minmax(0,.95fr); }
+  .fd { position:relative; width:min(32vh, 14vw); height:min(60vh, 27vw); background:linear-gradient(var(--tile) 50%, var(--tile2) 50%); border-radius:2.2vh;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:min(46vh, 20vw); color:var(--num); font-variant-numeric:tabular-nums; line-height:1; overflow:hidden; }
   .fd:after { content:""; position:absolute; left:0; right:0; top:50%; height:.5vh; background:var(--bg); transform:translateY(-50%); }
   .fd.go { animation:flip .5s ease-in-out; }
   @keyframes flip { 0% { transform:scaleY(1); } 50% { transform:scaleY(.04); } 100% { transform:scaleY(1); } }
-  .sep { display:flex; flex-direction:column; gap:5vh; } .sep i { width:2vh; height:2vh; border-radius:50%; background:var(--dim); display:block; }
+  .sep { display:flex; flex-direction:column; gap:7vh; } .sep i { width:2.6vh; height:2.6vh; border-radius:50%; background:var(--dim); display:block; }
 
 </style>
 </head>
@@ -56,6 +65,7 @@
     <div id="clk"><div class="tile"><div class="fd" id="d0">0</div><div class="fd" id="d1">0</div></div><div class="sep"><i></i><i></i></div><div class="tile"><div class="fd" id="d2">0</div><div class="fd" id="d3">0</div></div></div>
     <div id="dt">&nbsp;</div>
     <div id="hj">&nbsp;</div>
+    <div id="rm"></div>
   </div>
   <div class="right">
     <div class="card">
@@ -66,6 +76,7 @@
     </div>
     <div class="card">
       <div class="wrow"><div id="wt">--°</div><div><div id="wx">Memuat cuaca…</div><div id="wr"></div><div id="upd"></div></div></div>
+      <div id="rain"></div>
       <div id="hp"><span id="bl"></span><div class="bar"><div id="bf"></div></div><span id="bt"></span><div id="bw"></div></div>
     </div>
   </div>
